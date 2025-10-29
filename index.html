@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Premiação - Hypera Pharma</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 10px;
+            background: linear-gradient(135deg, #0066B3 0%, #003F7F 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0066B3 0%, #0080E0 100%);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: white;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .actions-bar {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-download {
+            background: linear-gradient(135deg, #0066B3 0%, #0080E0 100%);
+            color: white;
+        }
+        
+        .btn-copy {
+            background: linear-gradient(135deg, #00B894 0%, #00D2A0 100%);
+            color: white;
+        }
+        
+        .input-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .input-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #003F7F;
+            font-size: 14px;
+        }
+        
+        .input-group input,
+        .input-group select {
+            padding: 10px;
+            border: 2px solid #0066B3;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #0080E0;
+            box-shadow: 0 0 10px rgba(0, 102, 179, 0.3);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .info-box {
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            color: white;
+        }
+        
+        .info-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .salary-box {
+            background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+        }
+        
+        .premio-box {
+            background: linear-gradient(135deg, #0066B3 0%, #003F7F 100%);
+        }
+        
+        .premio-max {
+            background: linear-gradient(135deg, #00B894 0%, #00A885 100%);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #003F7F 0%, #0066B3 100%);
+            color: white;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .foco1 { background-color: #E3F2FD; }
+        .foco2 { background-color: #FFF3E0; }
+        .foco3 { background-color: #F3E5F5; }
+        .lancamentos { background-color: #FFF9C4; }
+        .ultima-rep { background-color: #E1F5FE; }
+        .ultima-gd { background-color: #F1F8E9; }
+        
+        .performance-indicator {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        
+        .indicator-excelente {
+            background-color: #00B894;
+            color: white;
+        }
+        
+        .indicator-bom {
+            background-color: #0066B3;
+            color: white;
+        }
+        
+        .indicator-atencao {
+            background-color: #FF9800;
+            color: white;
+        }
+        
+        .indicator-critico {
+            background-color: #E74C3C;
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #0066B3;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #0080E0;
+            box-shadow: 0 0 10px rgba(0, 102, 179, 0.3);
+        }
+        
+        input[type="number"]:hover {
+            border-color: #0080E0;
+        }
+        
+        .result-section {
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            color: white;
+        }
+        
+        .result-section:hover {
+            transform: scale(1.02);
+        }
+        
+        .total-section {
+            background: linear-gradient(135deg, #003F7F 0%, #0066B3 100%);
+        }
+        
+        .premiacao-section {
+            background: linear-gradient(135deg, #0066B3 0%, #0080E0 100%);
+        }
+        
+        .gap-section {
+            background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+        }
+        
+        .gap-positivo {
+            background: linear-gradient(135deg, #00B894 0%, #00A885 100%) !important;
+        }
+        
+        .conversao-container {
+            max-width: 900px;
+            margin: 20px auto;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .conversao-header {
+            background: linear-gradient(135deg, #FFA726 0%, #FF7043 100%);
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            color: white;
+        }
+        
+        .conversao-table {
+            width: 100%;
+        }
+        
+        .conversao-table th {
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            color: #003F7F;
+            padding: 12px 8px;
+        }
+        
+        .conversao-table td {
+            padding: 12px 8px;
+            font-size: 14px;
+        }
+        
+        .green-row {
+            background: linear-gradient(135deg, #C8E6C9 0%, #A5D6A7 100%) !important;
+            font-weight: bold;
+        }
+        
+        .feedback-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .feedback-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #003F7F;
+            text-align: center;
+        }
+        
+        .feedback-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #0066B3;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #003F7F 0%, #0066B3 100%);
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .footer-logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .footer-text {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #00B894 0%, #00D2A0 100%);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            display: none;
+        }
+        
+        .toast.show {
+            display: block;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions-bar {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            table {
+                font-size: 12px;
+            }
+            
+            th, td {
+                padding: 8px 4px;
+            }
+            
+            .result-section {
+                font-size: 14px;
+                padding: 12px;
+            }
+            
+            input[type="number"] {
+                font-size: 12px;
+                padding: 6px;
+            }
+            
+            .conversao-container {
+                max-width: 100%;
+            }
+            
+            .conversao-table td {
+                font-size: 11px;
+                padding: 8px 4px;
+            }
+            
+            .conversao-table th {
+                font-size: 12px;
+                padding: 10px 4px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                padding: 10px;
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 16px;
+            }
+            
+            table {
+                font-size: 10px;
+            }
+            
+            th, td {
+                padding: 6px 2px;
+            }
+            
+            .result-section {
+                font-size: 12px;
+            }
+            
+            .btn {
+                padding: 10px 16px;
+                font-size: 12px;
+            }
+            
+            .conversao-container {
+                margin: 10px auto;
+            }
+            
+            .conversao-table td {
+                font-size: 9px;
+                padding: 6px 2px;
+                word-wrap: break-word;
+            }
+            
+            .conversao-table th {
+                font-size: 10px;
+                padding: 8px 2px;
+            }
+            
+            .conversao-header {
+                font-size: 14px;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="toast" id="toast"></div>
+    
+    <div class="container" id="captureArea">
+        <div class="header">
+            <h1>📊 SIMULADOR DE PREMIAÇÃO</h1>
+            
+            <div class="actions-bar">
+                <button class="btn btn-download" onclick="downloadImage()">
+                    📥 Baixar Imagem
+                </button>
+                <button class="btn btn-copy" onclick="copyImage()">
+                    📋 Copiar Imagem
+                </button>
+            </div>
+            
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="setor">🏢 Setor:</label>
+                    <input type="text" id="setor" placeholder="Ex: 202085101">
+                </div>
+                
+                <div class="input-group">
+                    <label for="representante">👤 Nome do Representante:</label>
+                    <input type="text" id="representante" placeholder="Ex: João Silva">
+                </div>
+                
+                <div class="input-group">
+                    <label for="categoria">📈 Categoria:</label>
+                    <select id="categoria" onchange="atualizarCategoria()">
+                        <option value="inicial">Inicial - R$ 5.700,00</option>
+                        <option value="junior">Júnior - R$ 7.661,00</option>
+                        <option value="pleno">Pleno - R$ 9.193,00</option>
+                        <option value="senior">Sênior - R$ 11.300,00</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="info-grid">
+                <div class="info-box salary-box">
+                    💰 SALÁRIO<br><span id="salarioDisplay">R$ 5.700,00</span>
+                </div>
+                <div class="info-box premio-box">
+                    🎯 100% DO PRÊMIO<br><span id="premio100Display">R$ 2.850,00</span>
+                </div>
+                <div class="info-box premio-max">
+                    🏆 PRÊMIO MÁXIMO<br><span id="premioMaxDisplay">R$ 4.275,00</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table id="mainTable">
+                <thead>
+                    <tr>
+                        <th>FOCO</th>
+                        <th>PESO</th>
+                        <th>PAGA</th>
+                        <th>VENDA REAL POWER BI</th>
+                        <th>TABELA DE CONVERSÃO</th>
+                        <th>PESO X CONVERSÃO</th>
+                        <th>PROJETADO A RECEBER</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="foco1">
+                        <td><strong>FOCO 1</strong></td>
+                        <td>20%</td>
+                        <td class="paga">R$ 570,00</td>
+                        <td><input type="number" step="0.01" value="0.00" data-row="0" min="0" max="200"></td>
+                        <td class="conversao">0,00%</td>
+                        <td class="peso-conversao">0,00%</td>
+                        <td class="projetado">R$ 0,00</td>
+                    </tr>
+                    <tr class="foco2">
+                        <td><strong>FOCO 2</strong></td>
+                        <td>12%</td>
+                        <td class="paga">R$ 342,00</td>
+                        <td><input type="number" step="0.01" value="0.00" data-row="1" min="0" max="200"></td>
+                        <td class="conversao">0,00%</td>
+                        <td class="peso-conversao">0,00%</td>
+                        <td class="projetado">R$ 0,00</td>
+                    </tr>
+                    <tr class="foco3">
+                        <td><strong>FOCO 3</strong></td>
+                        <td>8%</td>
+                        <td class="paga">R$ 228,00</td>
+                        <td><input type="number" step="0.01" value="0.00" data-row="2" min="0" max="200"></td>
+                        <td class="conversao">0,00%</td>
+                        <td class="peso-conversao">0,00%</td>
+                        <td class="projetado">R$ 0,00</td>
+                    </tr>
+                    <tr class="lancamentos">
+                        <td><strong>LANÇAMENTOS</strong></td>
+                        <td>20%</td>
+                        <td class="paga">R$ 570,00</td>
+                        <td><input type="number" step="0.01" value="0.00" data-row="3" min="0" max="200"></td>
+                        <td class="conversao">0,00%</td>
+                        <td class="peso-conversao">0,00%</td>
+                        <td class="projetado">R$ 0,00</td>
+                    </tr>
+                    <tr class="ultima-rep">
+                        <td><strong>ÚLTIMA LINHA REP</strong></td>
+                        <td>30%</td>
+                        <td class="paga">R$ 855,00</td>
+                        <td><input type="number" step="0.01" value="0.00" data-row="4" min="0" max="200"></td>
+                        <td class="conversao">0,00%</td>
+                        <td class="peso-conversao">0,00%</td>
+                        <td class="projetado">R$ 0,00</td>
+                    </tr>
+                    <tr class="ultima-gd">
+                        <td><strong>ÚLTIMA LINHA GD</strong></td>
+                        <td>10%</td>
+                        <td class="paga">R$ 285,00</td>
+                        <td><input type="number" step="0.01" value="0.00" data-row="5" min="0" max="200"></td>
+                        <td class="conversao">0,00%</td>
+                        <td class="peso-conversao">0,00%</td>
+                        <td class="projetado">R$ 0,00</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="result-section total-section">
+            📊 TOTAL PROJETADO DO PRÊMIO: <span id="totalProjeto">0,00%</span>
+        </div>
+        
+        <div class="result-section premiacao-section">
+            💵 PREMIAÇÃO TOTAL PROJETADA: <span id="premiacaoTotal">R$ 0,00</span>
+        </div>
+        
+        <div class="result-section gap-section" id="gapSection">
+            ⚠️ GAP EM RELAÇÃO AO PRÊMIO MÁXIMO: <span id="gap">R$ 0,00</span>
+        </div>
+        
+        <div class="feedback-section" id="feedbackSection">
+            <div class="feedback-title">🎯 ANÁLISE DE PERFORMANCE POR FOCO</div>
+            <div id="feedbackContent"></div>
+        </div>
+        
+        <div class="conversao-container">
+            <div class="conversao-header">📋 TABELA DE CONVERSÃO</div>
+            <table class="conversao-table">
+                <thead>
+                    <tr>
+                        <th>PERCENTUAL DE COBERTURA DA COTA</th>
+                        <th>PERCENTUAL DE ATINGIMENTO</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>0,00% A 79,99%</td>
+                        <td>0%</td>
+                    </tr>
+                    <tr>
+                        <td>80,00% A 84,99%</td>
+                        <td>60%</td>
+                    </tr>
+                    <tr>
+                        <td>85,00% A 89,99%</td>
+                        <td>70%</td>
+                    </tr>
+                    <tr>
+                        <td>90,00% A 94,99%</td>
+                        <td>85%</td>
+                    </tr>
+                    <tr>
+                        <td>95,00% A 100,00%</td>
+                        <td>PERCENTUAL ATINGIDO</td>
+                    </tr>
+                    <tr class="green-row">
+                        <td>100,01% A 125,00%</td>
+                        <td>100% + (EXCEDENTE DE 100% x 2)</td>
+                    </tr>
+                    <tr class="green-row">
+                        <td>> OU = 125%</td>
+                        <td>150%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            <div class="footer-content">
+                <div class="footer-logo">🔵 Hypera Pharma</div>
+                <div class="footer-text">Sistema de Simulação de Premiação</div>
+                <div class="footer-text" style="font-size: 12px; opacity: 0.7;">
+                    © 2025 - Todos os direitos reservados
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const categorias = {
+            inicial: {
+                salario: 5700.00,
+                premio100: 2850.00,
+                premioMaximo: 4275.00,
+                focos: [
+                    { peso: 0.20, paga: 570.00 },
+                    { peso: 0.12, paga: 342.00 },
+                    { peso: 0.08, paga: 228.00 },
+                    { peso: 0.20, paga: 570.00 },
+                    { peso: 0.30, paga: 855.00 },
+                    { peso: 0.10, paga: 285.00 }
+                ]
+            },
+            junior: {
+                salario: 7661.00,
+                premio100: 3830.50,
+                premioMaximo: 5745.75,
+                focos: [
+                    { peso: 0.20, paga: 766.10 },
+                    { peso: 0.12, paga: 459.66 },
+                    { peso: 0.08, paga: 306.44 },
+                    { peso: 0.20, paga: 766.10 },
+                    { peso: 0.30, paga: 1149.15 },
+                    { peso: 0.10, paga: 383.05 }
+                ]
+            },
+            pleno: {
+                salario: 9193.00,
+                premio100: 4136.85,
+                premioMaximo: 6205.28,
+                focos: [
+                    { peso: 0.20, paga: 827.37 },
+                    { peso: 0.12, paga: 496.42 },
+                    { peso: 0.08, paga: 330.95 },
+                    { peso: 0.20, paga: 827.37 },
+                    { peso: 0.30, paga: 1241.06 },
+                    { peso: 0.10, paga: 413.69 }
+                ]
+            },
+            senior: {
+                salario: 11300.00,
+                premio100: 4520.00,
+                premioMaximo: 6780.00,
+                focos: [
+                    { peso: 0.20, paga: 904.00 },
+                    { peso: 0.12, paga: 542.40 },
+                    { peso: 0.08, paga: 361.60 },
+                    { peso: 0.20, paga: 904.00 },
+                    { peso: 0.30, paga: 1356.00 },
+                    { peso: 0.10, paga: 452.00 }
+                ]
+            }
+        };
+        
+        let categoriaAtual = categorias.inicial;
+        
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        async function downloadImage() {
+            try {
+                const canvas = await html2canvas(document.getElementById('captureArea'), {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff'
+                });
+                
+                const link = document.createElement('a');
+                link.download = 'simulador-premiacao.png';
+                link.href = canvas.toDataURL();
+                link.click();
+                
+                showToast('✅ Imagem baixada com sucesso!');
+            } catch (error) {
+                showToast('❌ Erro ao baixar imagem');
+                console.error(error);
+            }
+        }
+        
+        async function copyImage() {
+            try {
+                const canvas = await html2canvas(document.getElementById('captureArea'), {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff'
+                });
+                
+                canvas.toBlob(async (blob) => {
+                    try {
+                        await navigator.clipboard.write([
+                            new ClipboardItem({ 'image/png': blob })
+                        ]);
+                        showToast('✅ Imagem copiada para a área de transferência!');
+                    } catch (err) {
+                        showToast('❌ Erro ao copiar imagem');
+                        console.error(err);
+                    }
+                });
+            } catch (error) {
+                showToast('❌ Erro ao processar imagem');
+                console.error(error);
+            }
+        }
+        
+        function atualizarCategoria() {
+            const select = document.getElementById('categoria');
+            categoriaAtual = categorias[select.value];
+            
+            document.getElementById('salarioDisplay').textContent = formatarMoeda(categoriaAtual.salario);
+            document.getElementById('premio100Display').textContent = formatarMoeda(categoriaAtual.premio100);
+            document.getElementById('premioMaxDisplay').textContent = formatarMoeda(categoriaAtual.premioMaximo);
+            
+            const pagaCells = document.querySelectorAll('.paga');
+            pagaCells.forEach((cell, index) => {
+                cell.textContent = formatarMoeda(categoriaAtual.focos[index].paga);
+            });
+            
+            calcular();
+        }
+        
+        function calcularConversao(percentual) {
+            if (percentual < 80) return 0;
+            if (percentual < 85) return 60;
+            if (percentual < 90) return 70;
+            if (percentual < 95) return 85;
+            if (percentual <= 100) return percentual;
+            if (percentual < 125) {
+                const excedente = percentual - 100;
+                return 100 + (excedente * 2);
+            }
+            return 150;
+        }
+        
+        function getPerformanceIndicator(conversao) {
+            if (conversao >= 125) return { class: 'indicator-excelente', text: '🌟 EXCELENTE', emoji: '🔥' };
+            if (conversao >= 100) return { class: 'indicator-bom', text: '✅ BOM', emoji: '👍' };
+            if (conversao >= 90) return { class: 'indicator-atencao', text: '⚠️ ATENÇÃO', emoji: '⚡' };
+            return { class: 'indicator-critico', text: '❌ CRÍTICO', emoji: '🚨' };
+        }
+        
+        function formatarMoeda(valor) {
+            return 'R$ ' + valor.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+        
+        function formatarPercentual(valor) {
+            return valor.toFixed(2).replace('.', ',') + '%';
+        }
+        
+        function calcular() {
+            const inputs = document.querySelectorAll('input[type="number"]');
+            let somaProjetado = 0;
+            let somaPesoConversao = 0;
+            const feedbackData = [];
+            const focoNomes = ['FOCO 1', 'FOCO 2', 'FOCO 3', 'LANÇAMENTOS', 'ÚLTIMA LINHA REP', 'ÚLTIMA LINHA GD'];
+            
+            inputs.forEach((input, index) => {
+                const vendaReal = parseFloat(input.value) || 0;
+                const conversao = calcularConversao(vendaReal);
+                const pesoConversao = (categoriaAtual.focos[index].peso * conversao);
+                const projetado = (conversao / 100) * categoriaAtual.focos[index].paga;
+                
+                const row = input.closest('tr');
+                row.querySelector('.conversao').textContent = formatarPercentual(conversao);
+                row.querySelector('.peso-conversao').textContent = formatarPercentual(pesoConversao);
+                row.querySelector('.projetado').textContent = formatarMoeda(projetado);
+                
+                somaProjetado += projetado;
+                somaPesoConversao += pesoConversao;
+                
+                const indicator = getPerformanceIndicator(conversao);
+                feedbackData.push({
+                    foco: focoNomes[index],
+                    vendaReal: vendaReal,
+                    conversao: conversao,
+                    indicator: indicator
+                });
+            });
+            
+            const totalProjeto = somaPesoConversao;
+            const premiacaoTotal = somaProjetado;
+            const gap = premiacaoTotal - categoriaAtual.premioMaximo;
+            
+            document.getElementById('totalProjeto').textContent = formatarPercentual(totalProjeto);
+            document.getElementById('premiacaoTotal').textContent = formatarMoeda(premiacaoTotal);
+            document.getElementById('gap').textContent = (gap >= 0 ? '+' : '') + formatarMoeda(gap);
+            
+            const gapSection = document.getElementById('gapSection');
+            if (gap >= 0) {
+                gapSection.classList.add('gap-positivo');
+                gapSection.innerHTML = '🎉 SUPEROU O PRÊMIO MÁXIMO: <span id="gap">' + (gap >= 0 ? '+' : '') + formatarMoeda(gap) + '</span>';
+            } else {
+                gapSection.classList.remove('gap-positivo');
+                gapSection.innerHTML = '⚠️ GAP EM RELAÇÃO AO PRÊMIO MÁXIMO: <span id="gap">' + formatarMoeda(gap) + '</span>';
+            }
+            
+            gerarFeedback(feedbackData);
+        }
+        
+        function gerarFeedback(data) {
+            const feedbackContent = document.getElementById('feedbackContent');
+            const sortedData = [...data].sort((a, b) => a.conversao - b.conversao);
+            
+            let html = '';
+            sortedData.forEach(item => {
+                html += `
+                    <div class="feedback-item">
+                        <strong>${item.foco}</strong>: ${formatarPercentual(item.vendaReal)}
+                        <span class="performance-indicator ${item.indicator.class}">
+                            ${item.indicator.text}
+                        </span>
+                        <br>
+                        <small>Conversão: ${formatarPercentual(item.conversao)}</small>
+                    </div>
+                `;
+            });
+            
+            feedbackContent.innerHTML = html;
+        }
+        
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('input', calcular);
+        });
+        
+        calcular();
+    </script>
+</body>
+</html>
